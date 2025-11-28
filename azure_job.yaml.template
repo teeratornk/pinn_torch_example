@@ -1,0 +1,48 @@
+# Azure ML Job Configuration Template
+# Copy this file to azure_job.yaml and fill in your values:
+#   cp azure_job.yaml.template azure_job.yaml
+#
+# Usage:
+#   uv run python -m project.scripts.submit_azure --config azure_job.yaml
+#
+# Note: Values in this file take precedence over environment variables.
+# You can also mix both - use env vars for sensitive data and YAML for job config.
+
+# Azure workspace configuration (optional - can use .env instead)
+# These can also be set via environment variables:
+#   AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, AZURE_WORKSPACE_NAME
+# azure:
+#   subscription_id: "<your-subscription-id>"
+#   resource_group: "<your-resource-group>"
+#   workspace_name: "<your-workspace-name>"
+
+# Job configuration
+job:
+  # Experiment name for grouping related runs
+  experiment_name: "pinn-heat-experiment"
+
+  # Display name shown in Azure ML Studio
+  display_name: "pinn-heat-run"
+
+  # Description of this job
+  description: "PINN Heat Equation Training"
+
+  # Compute target name - REQUIRED: change to your compute target
+  # Find available compute targets in Azure ML Studio -> Compute -> Compute clusters
+  compute: "<your-compute-target>"
+
+  # Path to code directory (relative to project root)
+  code: "."
+
+  # Training command to execute
+  # Add Hydra overrides as needed, e.g.: python -m project.scripts.pinn_heat steady=true
+  command: python -m project.scripts.pinn_heat
+
+  # Environment configuration
+  environment:
+    # Option 1: Use a curated Azure ML environment (recommended)
+    # Find available environments in Azure ML Studio -> Environments
+    name: "<your-environment-name>"
+
+    # Option 2: Use a curated PyTorch environment from Azure
+    # name: "AzureML-pytorch-2.0-ubuntu20.04-py38-cuda11.7-gpu"

@@ -1,0 +1,60 @@
+[project]
+name = "pinn-heat-example"
+version = "0.1.0"
+description = "Physics-Informed Neural Network (PINN) for 2D heat equation with Azure integration."
+authors = [
+    { name = "TK", email = "your.email@example.com" },
+]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.0.0",
+    "numpy",
+    "matplotlib",
+    "imageio",
+    "azure-storage-blob",
+    "azure-identity",
+    "azure-ai-ml>=1.12.0",
+    "hydra-core>=1.3.0",
+    "omegaconf>=2.3.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "types-PyYAML",
+]
+azure = [
+    "azure-keyvault-secrets>=4.7.0",
+]
+
+[project.scripts]
+pinn-heat = "project.scripts.pinn_heat:main"
+data-loader = "project.scripts.data_loader:main"
+submit-azure = "project.scripts.submit_azure:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.black]
+line-length = 100
+target-version = ["py39", "py310", "py311"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["project"]

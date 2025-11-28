@@ -1,0 +1,83 @@
+# Configuration for PINN Heat Equation Solver
+# Controls physics parameters, network architecture, training loop, and output artifacts.
+
+defaults:
+  - _self_
+
+project_name: minimal_project
+seed: 42
+
+# Compute device: 'cuda' for GPU or 'cpu'
+device: cuda
+
+# PDE mode selection
+# steady: If true, solves steady-state equation. If false, solves transient.
+# T: Time domain upper bound (0 to T) for transient cases.
+steady: false
+T: 1.0
+
+# Sampling counts for training points
+# n_int: Interior domain points
+# n_bnd: Spatial boundary points
+# n_init: Initial condition points (t=0)
+n_int: 6000
+n_bnd: 2000
+n_init: 3000
+
+# Network architecture
+width: 128
+depth: 8
+
+# Optimization settings
+# lr: Learning rate for Adam optimizer
+# iters: Number of Adam iterations
+# lbfgs: Whether to run L-BFGS after Adam
+lr: 1e-3
+iters: 8000
+log_every: 500
+lbfgs: true
+lbfgs_max: 300
+lbfgs_log_every: 0
+
+# PDE physical parameters
+# a_ic: Amplitude for initial condition
+# amp: Amplitude for source term
+# sigma: Gaussian width for source term
+a_ic: 5.0
+amp: 1.0
+sigma: 0.4
+
+# Output artifacts configuration
+out_model: "pinn_heat.pt"
+save_grid: true
+grid_n: 201
+out_grid: "pinn_heat_grid.npz"
+time_samples: 40
+out_grid_series: "pinn_heat_series.npz"
+save_fig: true
+out_fig: "pinn_heat.png"
+save_gif: true
+out_gif: "pinn_heat_series.gif"
+gif_fps: 8
+cpu: false
+save_loss_history: true
+out_loss_csv: "pinn_heat_lbfgs_losses.csv"
+save_loss_fig: true
+out_loss_fig: "pinn_heat_lbfgs_loss.png"
+save_full_model: true
+out_model_full: "pinn_heat_full.pt"
+save_time_figs: true
+time_fig_dir: "pinn_heat_time_snapshots"
+
+# Azure Blob Storage upload settings
+# upload: Enable/disable upload
+# use_mi: Use Managed Identity for authentication
+upload: true
+account_name: "aa4rgstorage"
+account_url: null
+container: "lpt"
+prefix: "steady2transient/fenicsx/pinn_heat_example_secret"
+case_name: "pinn_heat_amp1_sigma04"
+use_mi: true
+mi_client_id: null
+env_file: null
