@@ -7,6 +7,7 @@ import os
 from typing import Optional, Tuple
 
 import hydra
+import mlflow
 import torch
 from omegaconf import DictConfig, OmegaConf
 
@@ -119,9 +120,17 @@ def main(cfg: DictConfig):
     if "MI_CLENT_ID" in os.environ:
         print("Warning: Found MI_CLENT_ID (typo) in environment. Did you mean MI_CLIENT_ID?")
 
-    # Blob client initialization (rank-agnostic; single-process script)
-    blob_client = None
-    upload_container = None  # Will hold resolved container name for uploads
+    # Initialize MLFlow
+    mlflow.set_tracking_uri(cfg.mlflow_uri)
+    mlflow.set_experiment(cfg.project_name)
+    
+    with mlflow.start_run(run_name=f"pinn_kbase{cfg.k_base}_kamp{cfg.k_amp}"):
+        mlflow.log_params(OmegaConf.to_container(cfg, resolve=True))
+
+        # Blob client initialization (rank-agnostic; single-process script)
+        blob_client = None
+        upload_container = None
+
     if cfg.upload:
         # Resolve storage config with env var fallbacks
         account_name = cfg.account_name or os.getenv("AZURE_STORAGE_ACCOUNT_NAME")
@@ -166,6 +175,11 @@ def main(cfg: DictConfig):
         full_model_path,
         time_fig_dir,
     ) = train(cfg)
+
+    # Log local artifacts to MLFlow
+    if fig_path and os.path.exists(fig_path): mlflow.log_artifact(fig_path)
+    if loss_fig_path and os.path.exists(loss_fig_path): mlflow.log_artifact(loss_fig_path)
+    if gif_path and os.path.exists(gif_path): mlflow.log_artifact(gif_path)
 
     # Upload artifacts (model + optional grid/fig/series/gif) if enabled
     if cfg.upload and blob_client is not None:

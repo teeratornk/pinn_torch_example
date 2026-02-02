@@ -52,6 +52,12 @@ uv run python -m project.scripts.pinn_heat T=1.0 save_gif=true upload=true
 
 # Run PINN training (Steady State)
 uv run python -m project.scripts.pinn_heat steady=true save_fig=true
+
+# Run Physics Parameter Sweep (Experimental Determination of K)
+uv run python -m project.scripts.pinn_heat -m k_amp=0.2,0.5,0.8 k_base=1.0,2.0
+
+# View Experiment Results
+uv run mlflow ui
 ```
 
 ## Usage
@@ -67,9 +73,18 @@ uv run python -m project.scripts.pinn_heat [overrides]
 Common overrides:
 - `steady=true`: Solve steady-state equation.
 - `upload=true`: Upload results to Azure Blob Storage.
+- mlflow_uri=<uri>: Set MLFlow tracking URI (default: file:./mlruns).
 - `save_gif=true`: Create an animation of the heat diffusion.
 - `account_name=<name>`: Azure Storage account name.
 - `container=<name>`: Azure Storage container name.
+
+### Physics Discovery (Parameter Sweeping)
+
+You can experimentally determine the diffusion coefficient $k(x,y) = k_{base} + k_{amp} \sin(\pi x) \sin(\pi y)$ by sweeping parameters using Hydra's multirun (`-m`) flag:
+
+```bash
+uv run python -m project.scripts.pinn_heat -m k_base=1.0,1.5,2.0 k_amp=0.5,1.0
+```
 
 ### Data Loader
 

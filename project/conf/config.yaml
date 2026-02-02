@@ -47,6 +47,14 @@ a_ic: 5.0
 amp: 1.0
 sigma: 0.4
 
+# Diffusion Coefficient parameters: k(x,y) = k_base + k_amp * sin(pi*x) * sin(pi*y)
+k_base: 1.0
+k_amp: 0.5
+
+# MLFlow Configuration
+mlflow_uri: "file:./mlruns"
+
+
 # Output artifacts configuration
 out_model: "pinn_heat.pt"
 save_grid: true

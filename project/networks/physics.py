@@ -4,16 +4,16 @@ from typing import Tuple
 import torch
 
 
-def k_and_grads(xy: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def k_and_grads(xy: torch.Tensor, base: float = 1.0, amp: float = 0.5) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """
     Variable diffusion coefficient k(x,y) and analytic partials.
-    k = 1 + 0.5 sin(pi x) sin(pi y)
+    k = base + amp * sin(pi x) sin(pi y)
     """
     x = xy[:, 0:1]
     y = xy[:, 1:2]
-    k = 1.0 + 0.5 * torch.sin(math.pi * x) * torch.sin(math.pi * y)
-    k_x = 0.5 * math.pi * torch.cos(math.pi * x) * torch.sin(math.pi * y)  # ∂k/∂x
-    k_y = 0.5 * math.pi * torch.sin(math.pi * x) * torch.cos(math.pi * y)  # ∂k/∂y
+    k = base + amp * torch.sin(math.pi * x) * torch.sin(math.pi * y)
+    k_x = amp * math.pi * torch.cos(math.pi * x) * torch.sin(math.pi * y)  # ∂k/∂x
+    k_y = amp * math.pi * torch.sin(math.pi * x) * torch.cos(math.pi * y)  # ∂k/∂y
     return k, k_x, k_y
 
 
@@ -41,7 +41,13 @@ def initial_u(xy: torch.Tensor, a_ic: float = 5.0) -> torch.Tensor:
 
 
 def pde_residual(
-    model: torch.nn.Module, pts: torch.Tensor, steady: bool, amplitude: float, sigma: float
+    model: torch.nn.Module,
+    pts: torch.Tensor,
+    steady: bool,
+    amplitude: float,
+    sigma: float,
+    k_base: float,
+    k_amp: float,
 ) -> torch.Tensor:
     """
     Compute physics residual:
@@ -53,7 +59,7 @@ def pde_residual(
     if steady:
         # pts: (N,2) -> (x,y)
         xy = pts[:, 0:2]
-        k, k_x, k_y = k_and_grads(xy)
+        k, k_x, k_y = k_and_grads(xy, base=k_base, amp=k_amp)
         u = model(pts)
         grads = torch.autograd.grad(u, pts, torch.ones_like(u), create_graph=True)[0]
         u_x = grads[:, 0:1]
@@ -67,7 +73,7 @@ def pde_residual(
         # pts: (N,3) -> (t,x,y)
         t = pts[:, 0:1]
         xy = pts[:, 1:3]
-        k, k_x, k_y = k_and_grads(xy)
+        k, k_x, k_y = k_and_grads(xy, base=k_base, amp=k_amp)
         u = model(pts)
         grads = torch.autograd.grad(u, pts, torch.ones_like(u), create_graph=True)[0]
         u_t = grads[:, 0:1]
